@@ -23,10 +23,8 @@ export default async function handler(req, res) {
       return res.status(400).json({ code: 400, msg: "Missing prompt (required when instrumental=false)" });
     }
 
-    // Build callback URL dynamically (so same deployment host works)
-    const proto = req.headers["x-forwarded-proto"] || req.protocol || "https";
-    const host = req.headers["x-forwarded-host"] || req.headers.host;
-    const CALLBACK_URL = `${proto}://${host}/api/callback`;
+    // CALLBACK FIXO (o que a Suno exige)
+    const CALLBACK_URL = "https://meu-projeto-suno-p9pg.vercel.app/api/callback";
 
     const payload = {
       prompt: prompt || "",
@@ -52,7 +50,7 @@ export default async function handler(req, res) {
     let data;
     try { data = JSON.parse(text); } catch (e) { data = { raw: text }; }
 
-    // Try common taskId shapes
+    // taskId extractor
     const taskId =
       data?.data?.taskId ||
       data?.data?.id ||
@@ -61,7 +59,6 @@ export default async function handler(req, res) {
       (Array.isArray(data?.data) && data.data[0]?.taskId) ||
       null;
 
-    // Save initial record in in-memory store
     global.__SUNO_TASKS = global.__SUNO_TASKS || {};
     if (taskId) {
       global.__SUNO_TASKS[taskId] = {
